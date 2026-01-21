@@ -9,6 +9,7 @@ class ChoroplethMap {
     this.topoUrl = config.topoUrl || '/static/states-albers-10m.json';
     this.onStateSelected = config.onStateSelected || function() {};
     this.onMultipleStatesSelected = config.onMultipleStatesSelected || function() {};
+    this.onDataStatus = config.onDataStatus || function() {};
 
     this.svg = d3.select(`#${this.svgId}`);
     this.tooltip = d3.select(`.${this.tooltipClass}`);
@@ -78,14 +79,43 @@ class ChoroplethMap {
   }
   
   loadData() {
-    Promise.all([
+    Promise.allSettled([
       d3.json(this.topoUrl),
       d3.csv(this.dataUrl)
-    ]).then(([topoData, csvData]) => {
+    ]).then(results => {
+      const topoResult = results[0];
+      if (topoResult.status !== "fulfilled") {
+        throw topoResult.reason;
+      }
+
+      const topoData = topoResult.value;
+      const csvResult = results[1];
+      let csvData = [];
+      let usingSampleData = false;
+
+      if (csvResult.status === "fulfilled" && csvResult.value.length > 0) {
+        csvData = csvResult.value;
+      } else {
+        usingSampleData = true;
+        csvData = this.generateFallbackData(topoData);
+      }
+
       this.processData(topoData, csvData);
       this.setupMetricDropdown();
       this.updateMap();
-    }).catch(error => console.error("Error loading data:", error));
+      this.notifyDataStatus(usingSampleData);
+    }).catch(error => {
+      console.error("Error loading data:", error);
+      this.notifyDataStatus(true, "Unable to load data sources. Using empty sample data.");
+    });
+  }
+
+  notifyDataStatus(usingSampleData, messageOverride = null) {
+    const message = messageOverride
+      || (usingSampleData
+        ? "Using sample data because the dataset is unavailable."
+        : "Loaded dashboard data successfully.");
+    this.onDataStatus(message, usingSampleData);
   }
   
   processData(topoData, csvData) {
@@ -99,7 +129,8 @@ class ChoroplethMap {
       'NM': '35', 'NY': '36', 'NC': '37', 'ND': '38', 'OH': '39',
       'OK': '40', 'OR': '41', 'PA': '42', 'RI': '44', 'SC': '45',
       'SD': '46', 'TN': '47', 'TX': '48', 'UT': '49', 'VT': '50',
-      'VA': '51', 'WA': '53', 'WV': '54', 'WI': '55', 'WY': '56'
+      'VA': '51', 'WA': '53', 'WV': '54', 'WI': '55', 'WY': '56',
+      'DC': '11'
     };
     
     csvData.forEach(d => {
@@ -109,13 +140,101 @@ class ChoroplethMap {
     
     // Filter out non-data columns
     this.metrics = csvData.columns.filter(c => !["State", "state_id", "Geo_ID"].includes(c));
-    this.currentMetric = this.metrics[0];
+    this.currentMetric = this.metrics[0] || null;
     
     // Process states topology
     this.states = topojson.feature(topoData, topoData.objects.states).features;
   }
+
+  generateFallbackData(topoData) {
+    const stateMeta = {
+      "01": { abbr: "AL", name: "Alabama" },
+      "02": { abbr: "AK", name: "Alaska" },
+      "04": { abbr: "AZ", name: "Arizona" },
+      "05": { abbr: "AR", name: "Arkansas" },
+      "06": { abbr: "CA", name: "California" },
+      "08": { abbr: "CO", name: "Colorado" },
+      "09": { abbr: "CT", name: "Connecticut" },
+      "10": { abbr: "DE", name: "Delaware" },
+      "11": { abbr: "DC", name: "District of Columbia" },
+      "12": { abbr: "FL", name: "Florida" },
+      "13": { abbr: "GA", name: "Georgia" },
+      "15": { abbr: "HI", name: "Hawaii" },
+      "16": { abbr: "ID", name: "Idaho" },
+      "17": { abbr: "IL", name: "Illinois" },
+      "18": { abbr: "IN", name: "Indiana" },
+      "19": { abbr: "IA", name: "Iowa" },
+      "20": { abbr: "KS", name: "Kansas" },
+      "21": { abbr: "KY", name: "Kentucky" },
+      "22": { abbr: "LA", name: "Louisiana" },
+      "23": { abbr: "ME", name: "Maine" },
+      "24": { abbr: "MD", name: "Maryland" },
+      "25": { abbr: "MA", name: "Massachusetts" },
+      "26": { abbr: "MI", name: "Michigan" },
+      "27": { abbr: "MN", name: "Minnesota" },
+      "28": { abbr: "MS", name: "Mississippi" },
+      "29": { abbr: "MO", name: "Missouri" },
+      "30": { abbr: "MT", name: "Montana" },
+      "31": { abbr: "NE", name: "Nebraska" },
+      "32": { abbr: "NV", name: "Nevada" },
+      "33": { abbr: "NH", name: "New Hampshire" },
+      "34": { abbr: "NJ", name: "New Jersey" },
+      "35": { abbr: "NM", name: "New Mexico" },
+      "36": { abbr: "NY", name: "New York" },
+      "37": { abbr: "NC", name: "North Carolina" },
+      "38": { abbr: "ND", name: "North Dakota" },
+      "39": { abbr: "OH", name: "Ohio" },
+      "40": { abbr: "OK", name: "Oklahoma" },
+      "41": { abbr: "OR", name: "Oregon" },
+      "42": { abbr: "PA", name: "Pennsylvania" },
+      "44": { abbr: "RI", name: "Rhode Island" },
+      "45": { abbr: "SC", name: "South Carolina" },
+      "46": { abbr: "SD", name: "South Dakota" },
+      "47": { abbr: "TN", name: "Tennessee" },
+      "48": { abbr: "TX", name: "Texas" },
+      "49": { abbr: "UT", name: "Utah" },
+      "50": { abbr: "VT", name: "Vermont" },
+      "51": { abbr: "VA", name: "Virginia" },
+      "53": { abbr: "WA", name: "Washington" },
+      "54": { abbr: "WV", name: "West Virginia" },
+      "55": { abbr: "WI", name: "Wisconsin" },
+      "56": { abbr: "WY", name: "Wyoming" }
+    };
+
+    const metrics = [
+      "Broadband Access (%)",
+      "Median Household Income",
+      "Device Access (%)",
+      "Digital Skills Index"
+    ];
+
+    const states = topojson.feature(topoData, topoData.objects.states).features;
+    const rows = states.map(feature => {
+      const fips = feature.id?.toString().padStart(2, "0");
+      const meta = stateMeta[fips] || { abbr: "NA", name: `State ${fips}` };
+      const seed = parseInt(fips, 10) || 1;
+      const seeded = value => (Math.abs(Math.sin(seed * value)) % 1);
+
+      return {
+        State: meta.name,
+        state_id: meta.abbr,
+        Geo_ID: fips,
+        "Broadband Access (%)": Math.round(55 + seeded(12.7) * 40),
+        "Median Household Income": Math.round(42000 + seeded(3.3) * 38000),
+        "Device Access (%)": Math.round(50 + seeded(9.1) * 45),
+        "Digital Skills Index": Math.round(40 + seeded(5.5) * 50)
+      };
+    });
+
+    rows.columns = ["State", "state_id", "Geo_ID", ...metrics];
+    return rows;
+  }
   
   setupMetricDropdown() {
+    if (!this.metrics.length) {
+      return;
+    }
+
     this.metricDropdown.selectAll("option")
       .data(this.metrics)
       .join("option")
@@ -146,6 +265,10 @@ class ChoroplethMap {
   }
   
   updateMap() {
+    if (!this.currentMetric) {
+      return;
+    }
+
     const values = this.states.map(d => {
       const val = this.dataByFips.get(d.id);
       return val ? +val[this.currentMetric] : null;
