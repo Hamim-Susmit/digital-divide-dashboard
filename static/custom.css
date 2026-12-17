@@ -1,0 +1,7 @@
+#parallel-coordinates { margin: 2rem auto; padding: 1rem; max-width: 1150px; background: #f8fafc; color: #16324a; }
+#parallel-coordinates button { padding: .4rem .65rem; margin: .25rem; border: 1px solid #91a9c1; border-radius: .4rem; color: #153950; background: white; }
+#parallel-coordinates button[aria-pressed=true] { background: #153950; color: white; }
+#parallel-coordinates svg { display: block; width: 100%; min-width: 640px; }
+#parallel-coordinates .axis { font-size: 12px; }
+#parallel-coordinates .series:hover { stroke-width: 5; }
+#parallel-coordinates .plot { overflow-x: auto; }
