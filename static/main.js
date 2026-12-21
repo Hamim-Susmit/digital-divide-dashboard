@@ -1,213 +1,123 @@
-// main.js - Initializes and connects the components
-document.addEventListener('DOMContentLoaded', function() {
-  // Create containers if they don't exist
-  if (!document.getElementById('barchart')) {
-    const barChartContainer = document.createElement('div');
-    barChartContainer.id = 'barchart';
-    barChartContainer.style.marginTop = '20px';
-    barChartContainer.style.width = '100%';
-    barChartContainer.style.maxWidth = '1200px';
-    document.body.appendChild(barChartContainer);
-  }
-  
-  if (!document.getElementById('comparison-chart')) {
-    const comparisonChartContainer = document.createElement('div');
-    comparisonChartContainer.id = 'comparison-chart';
-    comparisonChartContainer.style.marginTop = '40px';
-    comparisonChartContainer.style.width = '100%';
-    comparisonChartContainer.style.maxWidth = '1200px';
-    comparisonChartContainer.style.border = '1px solid #ddd';
-    comparisonChartContainer.style.padding = '20px';
-    comparisonChartContainer.style.borderRadius = '5px';
-    comparisonChartContainer.style.backgroundColor = '#f9f9f9';
-    comparisonChartContainer.style.display = 'none'; // Initially hidden
-    document.body.appendChild(comparisonChartContainer);
-  }
-  
-  if (!document.getElementById('parallel-coordinates')) {
-    const parallelCoordinatesContainer = document.createElement('div');
-    parallelCoordinatesContainer.id = 'parallel-coordinates';
-    parallelCoordinatesContainer.style.marginTop = '40px';
-    parallelCoordinatesContainer.style.width = '100%';
-    parallelCoordinatesContainer.style.maxWidth = '1200px';
-    parallelCoordinatesContainer.style.display = 'none'; // Initially hidden
-    document.body.appendChild(parallelCoordinatesContainer);
-  }
+'use strict';
+const {labels, data, topology} = snapshot;
+const byId = id => document.getElementById(id);
+const states = Object.values(data);
+const selected = new Set();
+const paths = new Map();
+let metric = 0;
+let ascending = true;
 
-  // Initialize the map component
-  const map = new ChoroplethMap({
-    svgId: 'map-svg',
-    tooltipClass: 'tooltip',
-    legendId: 'legend',
-    metricDropdownId: 'metric',
-    dataUrl: '/static/D_T_with_state_id.csv',
-    topoUrl: '/static/states-albers-10m.json',
-    onStateSelected: handleStateSelection,
-    onMultipleStatesSelected: handleMultipleStatesSelection
-  });
+function format(value, index = metric) {
+  return index === 1 ? '$' + value.toLocaleString('en-US') : value.toFixed(2) + '%';
+}
 
-  // Initialize the bar chart component for single state
-  const barChart = new StateBarChart({
-    containerId: 'barchart',
-    tooltipClass: 'tooltip',
-    onMetricSelected: handleMetricSelection
-  });
-  
-  // Initialize the comparison chart component for multiple states
-  const comparisonChart = new ComparisonChart({
-    containerId: 'comparison-chart',
-    tooltipClass: 'tooltip',
-    onMetricSelected: handleMetricSelection
-  });
-  
-  // Initialize the parallel coordinates component for multiple states
-  const parallelCoordinates = new ParallelCoordinates({
-    containerId: 'parallel-coordinates',
-    tooltipClass: 'tooltip',
-    onMetricSelected: handleMetricSelection
-  });
-
-  // Handler for when a single state is selected on the map
-  function handleStateSelection(stateData, currentMetric) {
-    barChart.updateChart(stateData, currentMetric);
-    
-    // Hide multi-state visualizations
-    document.getElementById('comparison-chart').style.display = 'none';
-    document.getElementById('parallel-coordinates').style.display = 'none';
-    document.getElementById('barchart').style.display = 'block';
-  }
-  
-  // Handler for when multiple states are selected on the map
-  function handleMultipleStatesSelection(statesData, currentMetric) {
-    if (statesData.length === 0) {
-      // No states selected, hide all comparison visualizations
-      document.getElementById('comparison-chart').style.display = 'none';
-      document.getElementById('parallel-coordinates').style.display = 'none';
-      document.getElementById('barchart').style.display = 'block';
-    } else if (statesData.length === 1) {
-      // Single state, show bar chart
-      barChart.updateChart(statesData[0], currentMetric);
-      document.getElementById('comparison-chart').style.display = 'none';
-      document.getElementById('parallel-coordinates').style.display = 'none';
-      document.getElementById('barchart').style.display = 'block';
-    } else {
-      // Multiple states, show comparison visualizations
-      comparisonChart.updateChart(statesData, currentMetric);
-      parallelCoordinates.updateChart(statesData, currentMetric);
-      document.getElementById('comparison-chart').style.display = 'block';
-      document.getElementById('parallel-coordinates').style.display = 'block';
-      document.getElementById('barchart').style.display = 'none';
-    }
-  }
-
-  // Handler for when a metric is selected in any of the charts
-  function handleMetricSelection(metricName) {
-    map.setMetric(metricName);
-    
-    // Update both charts with the new metric
-    const selectedStates = map.getSelectedStates();
-    
-    if (selectedStates.length <= 1) {
-      const stateData = map.getSelectedState() || (selectedStates.length === 1 ? selectedStates[0] : null);
-      if (stateData) {
-        barChart.setMetric(metricName);
-      }
-    } else {
-      comparisonChart.setMetric(metricName);
-      // Note: The parallel coordinates plot handles metric selection internally
-    }
-  }
-});// main.js - Initializes and connects the components
-document.addEventListener('DOMContentLoaded', function() {
-  // Create containers if they don't exist
-  if (!document.getElementById('barchart')) {
-    const barChartContainer = document.createElement('div');
-    barChartContainer.id = 'barchart';
-    barChartContainer.style.marginTop = '20px';
-    barChartContainer.style.width = '100%';
-    barChartContainer.style.maxWidth = '1200px';
-    document.body.appendChild(barChartContainer);
-  }
-  
-  if (!document.getElementById('comparison-chart')) {
-    const comparisonChartContainer = document.createElement('div');
-    comparisonChartContainer.id = 'comparison-chart';
-    comparisonChartContainer.style.marginTop = '40px';
-    comparisonChartContainer.style.width = '100%';
-    comparisonChartContainer.style.maxWidth = '1200px';
-    comparisonChartContainer.style.border = '1px solid #ddd';
-    comparisonChartContainer.style.padding = '20px';
-    comparisonChartContainer.style.borderRadius = '5px';
-    comparisonChartContainer.style.backgroundColor = '#f9f9f9';
-    document.body.appendChild(comparisonChartContainer);
-  }
-
-  // Initialize the map component
-  const map = new ChoroplethMap({
-    svgId: 'map-svg',
-    tooltipClass: 'tooltip',
-    legendId: 'legend',
-    metricDropdownId: 'metric',
-    dataUrl: '/static/D_T_with_state_id.csv',
-    topoUrl: '/static/states-albers-10m.json',
-    onStateSelected: handleStateSelection,
-    onMultipleStatesSelected: handleMultipleStatesSelection
-  });
-
-  // Initialize the bar chart component for single state
-  const barChart = new StateBarChart({
-    containerId: 'barchart',
-    tooltipClass: 'tooltip',
-    onMetricSelected: handleMetricSelection
-  });
-  
-  // Initialize the comparison chart component for multiple states
-  const comparisonChart = new ComparisonChart({
-    containerId: 'comparison-chart',
-    tooltipClass: 'tooltip',
-    onMetricSelected: handleMetricSelection
-  });
-
-  // Handler for when a single state is selected on the map
-  function handleStateSelection(stateData, currentMetric) {
-    barChart.updateChart(stateData, currentMetric);
-    
-    // Hide comparison chart when in single state mode
-    document.getElementById('comparison-chart').style.display = 'none';
-    document.getElementById('barchart').style.display = 'block';
-  }
-  
-  // Handler for when multiple states are selected on the map
-  function handleMultipleStatesSelection(statesData, currentMetric) {
-    if (statesData.length === 0) {
-      // No states selected, hide comparison chart
-      document.getElementById('comparison-chart').style.display = 'none';
-      document.getElementById('barchart').style.display = 'block';
-    } else if (statesData.length === 1) {
-      // Single state, show bar chart
-      barChart.updateChart(statesData[0], currentMetric);
-      document.getElementById('comparison-chart').style.display = 'none';
-      document.getElementById('barchart').style.display = 'block';
-    } else {
-      // Multiple states, show comparison chart
-      comparisonChart.updateChart(statesData, currentMetric);
-      document.getElementById('comparison-chart').style.display = 'block';
-      document.getElementById('barchart').style.display = 'none';
-    }
-  }
-
-  // Handler for when a metric is selected in any of the charts
-  function handleMetricSelection(metricName) {
-    map.setMetric(metricName);
-    
-    // Update both charts with the new metric
-    if (map.getSelectedStates().length <= 1) {
-      const stateData = map.getSelectedState();
-      if (stateData) {
-        barChart.setMetric(metricName);
-      }
-    } else {
-      comparisonChart.setMetric(metricName);
-    }
-  }
+// Decode delta-encoded, preprojected TopoJSON arcs once.
+const {scale, translate} = topology.transform;
+const arcs = topology.arcs.map(arc => {
+  let x = 0, y = 0;
+  return arc.map(([dx, dy]) => [
+    ((x += dx) * scale[0] + translate[0]).toFixed(2),
+    ((y += dy) * scale[1] + translate[1]).toFixed(2)
+  ].join(','));
 });
+function ring(ids) {
+  return 'M' + ids.flatMap(i => i < 0 ? arcs[~i].slice().reverse() : arcs[i]).join('L') + 'Z';
+}
+for (const shape of topology.objects.states.geometries) {
+  const state = data[shape.id];
+  if (!state) continue;
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  const rings = shape.type === 'Polygon' ? shape.arcs : shape.arcs.flat();
+  path.setAttribute('d', rings.map(ring).join(''));
+  path.setAttribute('fill-rule', 'evenodd');
+  path.id = state.code;
+  path.onclick = () => toggle(state);
+  path.onmouseenter = () => {
+    byId('hint').textContent = state.name + ' · ' + format(state.values[metric]);
+  };
+  const hint = byId('hint').textContent;
+  path.onmouseleave = () => byId('hint').textContent = hint;
+  paths.set(state, path);
+  byId('map').append(path);
+}
+
+function toggle(state) {
+  if (selected.has(state)) selected.delete(state);
+  else selected.add(state);
+  renderSelection();
+}
+function renderSelection() {
+  paths.forEach((path, state) => path.classList.toggle('active', selected.has(state)));
+  for (const button of byId('list').querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', selected.has(button.state));
+  }
+  const rows = [...selected];
+  const container = byId('compare');
+  if (!rows.length) {
+    container.textContent = 'Choose one or more states to see all indicators side by side.';
+    return;
+  }
+  const table = document.createElement('table');
+  function addRow(items, active, header) {
+    const row = table.insertRow();
+    if (active) row.className = 'current';
+    items.forEach((item, i) => {
+      const cell = document.createElement(header || !i ? 'th' : 'td');
+      cell.textContent = item;
+      row.append(cell);
+    });
+  }
+  addRow(['Indicator', ...rows.map(s => s.name)], false, true);
+  labels.forEach((label, i) => addRow([label, ...rows.map(s => format(s.values[i], i))], i === metric));
+  container.replaceChildren(table);
+}
+
+function render() {
+  const value = state => state.values[metric];
+  const sorted = states.slice().sort((a,b) => value(b) - value(a));
+  const high = value(sorted[0]), low = value(sorted.at(-1));
+  const median = (value(sorted[24]) + value(sorted[25])) / 2;
+  const gap = metric === 1 ? format(high-low) : (high-low).toFixed(2) + ' pp';
+  byId('stats').replaceChildren();
+  for (const [name, result] of [['Lowest · ' + sorted.at(-1).name, format(low)],
+    ['State median', format(median)], ['Highest · ' + sorted[0].name, format(high)], ['Range', gap]]) {
+    const block = document.createElement('div');
+    const number = document.createElement('strong');
+    number.textContent = result;
+    block.append(name, number);
+    byId('stats').append(block);
+  }
+  paths.forEach((path, state) => {
+    const t = (value(state)-low)/(high-low || 1);
+    path.setAttribute('fill', 'rgb(' + [217*(1-t),241-140*t,236-132*t].join(',') + ')');
+  });
+  byId('legend').replaceChildren(format(low), document.createElement('i'), format(high));
+  const query = byId('search').value.trim().toLowerCase();
+  const list = byId('list');
+  list.replaceChildren();
+  const order = ascending ? sorted.slice().reverse() : sorted;
+  for (const state of order) {
+    if (!state.name.toLowerCase().includes(query) && state.code.toLowerCase() !== query) continue;
+    const button = document.createElement('button');
+    const rank = sorted.findIndex(s => value(s) === value(state)) + 1;
+    const number = document.createElement('b');
+    number.textContent = format(value(state));
+    button.append(rank + '. ' + state.name, number);
+    button.state = state;
+    button.onclick = () => toggle(state);
+    list.append(button);
+  }
+  if (!list.children.length) list.textContent = 'No matching states';
+  list.scrollTop = 0;
+  renderSelection();
+}
+labels.forEach(label => byId('metric').add(new Option(label)));
+byId('metric').onchange = event => { metric = event.target.selectedIndex; render(); };
+byId('search').oninput = render;
+byId('order').onclick = () => {
+  ascending = !ascending;
+  byId('order').textContent = ascending ? 'Lowest first' : 'Highest first';
+  render();
+};
+byId('clear').onclick = () => { selected.clear(); renderSelection(); };
+render();
