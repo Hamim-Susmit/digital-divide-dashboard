@@ -3,3 +3,7 @@ data/raw/** -text
 site/index.html linguist-generated=true
 site/rankings.csv linguist-generated=true
 docs/broadband.svg linguist-generated=true
+site/states.geojson linguist-generated=true
+*.gpkg binary
+*.png binary
+site/vendor/** linguist-vendored=true

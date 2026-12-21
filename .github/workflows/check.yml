@@ -27,7 +27,7 @@ jobs:
       - name: Verify generated outputs
         run: |
           python -m src.analysis
-          git diff --exit-code -- site/index.html site/rankings.csv docs/broadband.svg
+          git diff --exit-code -- site/index.html site/rankings.csv site/states.geojson docs/broadband.svg
       - name: Validate data and server routes
         run: python -m unittest discover -s tests -v
       - name: Install browser test dependencies

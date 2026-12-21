@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Digital divide | State comparisons</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
 <link rel="stylesheet" href="assets/style.css">
 <main>
 <header><div><small>UNITED STATES &nbsp; / &nbsp; 50 STATES</small>
@@ -11,10 +12,13 @@
 <p>Explore the repository snapshot. Source year and definitions remain unverified. Each state counts equally.</p>
 <section id="stats" aria-live="polite"></section>
 <div class="grid">
-<article><h2>State map</h2>
+<article><header><h2>GIS explorer</h2><button id="overview">Inset overview</button></header>
+<div id="tools"><button id="home">Lower 48</button><button id="ak">Alaska</button><button id="hi">Hawaii</button><button id="zoom">Zoom to selection</button></div>
 <p id="hint">Select states on the map or in the rankings to compare them.</p>
-<svg viewBox="-60 0 1020 615" aria-label="State map" id="map"></svg>
-<div id="legend"></div></article>
+<div id="gis" aria-label="Interactive geographic state map"></div>
+<svg hidden viewBox="-60 0 1020 615" aria-label="State map" id="map"></svg>
+<div id="legend"></div>
+<div class="exports"><button id="export">Export GeoJSON</button><span id="count"></span></div></article>
 <article><header><h2>Rankings</h2><button id="order">Lowest first</button></header>
 <input type="search" id="search" aria-label="Find state" placeholder="Find a state or abbreviation">
 <div id="list"></div></article>
@@ -25,5 +29,7 @@
 <a href="rankings.csv" download>Download broadband rankings</a></footer>
 </main>
 <script>const snapshot = /*DATA*/;</script>
+<script src="vendor/leaflet.min.js"></script>
 <script src="assets/main.js"></script>
+<script src="assets/geography.js"></script>
 </html>

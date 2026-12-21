@@ -1,8 +1,12 @@
-# U.S. Digital Divide Dashboard
+# U.S. Digital Divide GIS Dashboard
 
 [![Dashboard checks](https://github.com/Hamim-Susmit/digital-divide-dashboard/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/Hamim-Susmit/digital-divide-dashboard/actions/workflows/check.yml)
 
 Compare household broadband adoption across 50 states and explore how it varies with income, education and poverty. The dashboard includes an interactive map, searchable rankings and side-by-side comparisons across 11 indicators.
+ 
+**GIS downloads** · [Styled QGIS GeoPackage](https://github.com/Hamim-Susmit/digital-divide-dashboard/raw/refs/heads/main/gis/digital-divide.gpkg) · [GeoJSON map](site/states.geojson) · [Coordinate systems and data sources](gis/README.md)
+
+Pan and zoom the offline Leaflet map, switch to Alaska or Hawaii, or open the inset overview. Select states and choose **Zoom to selection** or **Export GeoJSON**. With no selection, the export includes all 50 states.
 
 **[Download the project](https://github.com/Hamim-Susmit/digital-divide-dashboard/archive/refs/heads/main.zip)** · [View all rankings](site/rankings.csv) · [Read the methodology](docs/methodology.md) · [Inspect the SQL](sql/rankings.sql)
 
@@ -36,6 +40,7 @@ The optional server binds to [127.0.0.1:8000](http://127.0.0.1:8000) and serves 
 
 | Location | Purpose |
 | --- | --- |
+| [gis](gis) | Styled QGIS GeoPackage and layer builder |
 | [data/raw](data/raw) | Original CSV and state boundaries |
 | [src](src) | Data validation, analysis, chart generation and HTML template |
 | [sql](sql) | SQLite window functions for ranks and median gaps |
@@ -46,7 +51,7 @@ The optional server binds to [127.0.0.1:8000](http://127.0.0.1:8000) and serves 
 
 ## Development
 
-Edit the template in src and the styles or JavaScript in site/assets. Regenerate site/index.html, site/rankings.csv and docs/broadband.svg with the analysis command. Commit generated changes alongside the source edits.
+Edit the template in src and the styles or JavaScript in site/assets. Regenerate site/index.html, site/states.geojson, site/rankings.csv and docs/broadband.svg with the analysis command. Commit generated changes alongside the source edits.
 
 For the optional browser tests, run the following in a virtual environment.
 

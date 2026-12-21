@@ -6,6 +6,7 @@ import sqlite3
 import statistics as stats
 from pathlib import Path
 from src.preview import preview
+from src.geography import export
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / 'data/raw/states.csv'
@@ -76,7 +77,7 @@ def build():
     print(results[0], results[-1], stats.median(columns[0]))
     for label, col in zip(list(FIELDS)[1:4], columns[1:4]):
         print(label, round(stats.correlation(columns[0], col), 3))
-    payload = json.dumps(dict(labels=list(FIELDS), data=data, topology=topology),
+    payload = json.dumps(dict(labels=list(FIELDS), data=data, topology=topology, layer=export(ROOT, data)),
                          separators=(',', ':')).replace('<', r'\u003c')
     template = (ROOT / 'src/template.html').read_text(encoding='utf-8')
     (ROOT / 'site/index.html').write_text(template.replace('/*DATA*/', payload), encoding='utf-8')

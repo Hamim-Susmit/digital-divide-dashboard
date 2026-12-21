@@ -47,6 +47,7 @@ function toggle(state) {
   renderSelection();
 }
 function renderSelection() {
+  document.dispatchEvent(new Event("selectionchangegis"));
   paths.forEach((path, state) => path.classList.toggle('active', selected.has(state)));
   for (const button of byId('list').querySelectorAll('button')) {
     button.setAttribute('aria-pressed', selected.has(button.state));
