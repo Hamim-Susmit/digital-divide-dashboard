@@ -5,16 +5,18 @@ from urllib.request import urlopen,Request
 import hashlib
 import json
 import time
+import os
 
 ROOT = Path(__file__).resolve().parents[1]
-CACHE = ROOT / '.cache'
+CACHE = ROOT / ".cache" / os.environ.get("ACS_END", "2024")
 BASE = 'https://www2.census.gov'
-YEARS = [2022, 2023, 2024]
+END = int(os.environ.get("ACS_END", "2024"))
+YEARS = list(range(END - 2, END + 1))
 URLS = {
     f'{year}.dat': f'{BASE}/programs-surveys/acs/summary_file/{year}/table-based-SF/data/5YRData/acsdt5y{year}-b28002.dat'
     for year in YEARS
 }
-URLS['counties.zip'] = BASE + '/geo/tiger/GENZ2024/shp/cb_2024_us_county_5m.zip'
+URLS['counties.zip'] = BASE + f'/geo/tiger/GENZ{END}/shp/cb_{END}_us_county_5m.zip'
 URLS['urban.xlsx'] = BASE + '/geo/docs/reference/ua/2020_UA_COUNTY.xlsx'
 
 
@@ -42,11 +44,11 @@ def fetch(item):
 
 
 for table in ['b28001','b19013','b17001','b15003','b28004']:
-    URLS[table+'.dat'] = URLS['2024.dat'].replace('b28002', table)
+    URLS[table+'.dat'] = URLS[f'{END}.dat'].replace('b28002', table)
 
 
 def download():
-    CACHE.mkdir(exist_ok=True)
+    CACHE.mkdir(exist_ok=True, parents=True)
     with ThreadPoolExecutor(3) as pool:
         manifest = list(pool.map(fetch, URLS.items()))
     (CACHE / 'sources.json').write_text(json.dumps(manifest, indent=2))

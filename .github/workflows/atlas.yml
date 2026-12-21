@@ -1,7 +1,9 @@
 name: County atlas
 on:
   push:
-    branches: [main, feature/county-broadband-atlas]
+    branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read

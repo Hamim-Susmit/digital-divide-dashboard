@@ -1,6 +1,6 @@
 * text=auto eol=lf
 data/raw/** -text
-site/index.html linguist-generated=true
+site/states.html linguist-generated=true
 site/rankings.csv linguist-generated=true
 docs/broadband.svg linguist-generated=true
 site/states.geojson linguist-generated=true
@@ -8,3 +8,5 @@ site/states.geojson linguist-generated=true
 *.png binary
 site/vendor/** linguist-vendored=true
 site/atlas/data/** linguist-generated=true
+*.zip binary
+powerbi/Broadband.zip linguist-generated=true

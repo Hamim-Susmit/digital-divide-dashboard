@@ -80,7 +80,7 @@ def build():
     payload = json.dumps(dict(labels=list(FIELDS), data=data, topology=topology, layer=export(ROOT, data)),
                          separators=(',', ':')).replace('<', r'\u003c')
     template = (ROOT / 'src/template.html').read_text(encoding='utf-8')
-    (ROOT / 'site/index.html').write_text(template.replace('/*DATA*/', payload), encoding='utf-8')
+    (ROOT / 'site/states.html').write_text(template.replace('/*DATA*/', payload), encoding='utf-8')
 
 
 if __name__ == '__main__':
