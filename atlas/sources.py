@@ -11,7 +11,7 @@ CACHE = ROOT / '.cache'
 BASE = 'https://www2.census.gov'
 YEARS = [2022, 2023, 2024]
 URLS = {
-    f'{year}.dat': f'{BASE}/programs-surveys/acs/summary_file/{year}/data/5YRData/acsdt5y{year}-b28002.dat'
+    f'{year}.dat': f'{BASE}/programs-surveys/acs/summary_file/{year}/table-based-SF/data/5YRData/acsdt5y{year}-b28002.dat'
     for year in YEARS
 }
 URLS['counties.zip'] = BASE + '/geo/tiger/GENZ2024/shp/cb_2024_us_county_5m.zip'
@@ -34,7 +34,7 @@ def fetch(item):
             except Exception as exc:
                 print(name, exc, flush=True)
                 if attempt == 2:
-                    raise
+                    return None
                 time.sleep(4)
     raw = path.read_bytes()
     print(name, len(raw), raw[:120] if name.endswith('.dat') else raw[:4], flush=True)
@@ -51,6 +51,7 @@ if __name__ == '__main__':
     for row in sheet.iter_rows(max_row=7, values_only=True):
         print(str(row)[:600])
     for year in YEARS:
+        if not (CACHE / f"{year}.dat").exists(): continue
         for line in (CACHE / f'{year}.dat').read_text(encoding='latin1').splitlines():
             if '0500000US01001' in line:
                 print(year, line[:250])
