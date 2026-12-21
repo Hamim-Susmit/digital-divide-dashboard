@@ -1,4 +1,4 @@
-# Data quality and interpretation
+# Historical state snapshot · Data quality and interpretation
 
 - [Original CSV](../data/raw/states.csv) and [projected state boundaries](../data/raw/states-albers-10m.json) are preserved. The build checks state names, postal codes and geographic IDs against the map and requires all 50 states exactly once. DC and territories are outside this sample.
 - The original school non-enrollment field spans 77.01% to 85.96%. Its denominator is unknown. It is excluded from the dashboard and analysis. Reversing the percentages would introduce another unsupported assumption.

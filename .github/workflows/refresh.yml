@@ -1,0 +1,42 @@
+name: Annual Census refresh
+on:
+  schedule:
+    - cron: '23 9 15 2 *'
+  workflow_dispatch:
+    inputs:
+      end_year:
+        description: Latest ACS five-year period end
+        default: '2024'
+        required: true
+permissions:
+  contents: read
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r atlas/requirements.txt
+      - name: Resolve release and clear the candidate output directory
+        env:
+          YEAR: ${{ inputs.end_year }}
+        run: |
+          if [ -z "$YEAR" ]; then YEAR=$(($(date +%Y)-2)); fi
+          [[ "$YEAR" =~ ^20[0-9]{2}$ ]]
+          echo "ACS_END=$YEAR" >> "$GITHUB_ENV"
+          mv site/atlas/data current
+      - run: |
+          python atlas/sources.py
+          python atlas/prepare.py
+          python atlas/analyze.py
+          python atlas/bundle.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate-county-release
+          path: site/atlas/data
+          retention-days: 60

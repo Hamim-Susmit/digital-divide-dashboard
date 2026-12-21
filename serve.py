@@ -13,5 +13,5 @@ def create_server(port=8000):
 if __name__ == '__main__':
     build()
     with create_server() as server:
-        print('Dashboard available at http://127.0.0.1:8000')
+        print('Dashboard available at http://127.0.0.1:8000/atlas/')
         server.serve_forever()

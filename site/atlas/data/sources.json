@@ -1,0 +1,52 @@
+[
+  {
+    "file": "2022.dat",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2022/table-based-SF/data/5YRData/acsdt5y2022-b28002.dat",
+    "sha256": "06c38a876c2d97390c9b1e7fabbb86d4a79d78007a30252fb112d6b5168b7094"
+  },
+  {
+    "file": "2023.dat",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2023/table-based-SF/data/5YRData/acsdt5y2023-b28002.dat",
+    "sha256": "53f11bf8458fd93e513d1a95e9097bc70e9fb3c98eb9f3ff8ef0002d333b1222"
+  },
+  {
+    "file": "2024.dat",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b28002.dat",
+    "sha256": "12446ff0691b8818f5908cdc398817361772c5b3078c506d0409adc9c841840b"
+  },
+  {
+    "file": "counties.zip",
+    "url": "https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_county_5m.zip",
+    "sha256": "a867f8734059b45d1d54a0ba56189dd7e73c42eb451418fa56de44c35232614b"
+  },
+  {
+    "file": "urban.xlsx",
+    "url": "https://www2.census.gov/geo/docs/reference/ua/2020_UA_COUNTY.xlsx",
+    "sha256": "74f0fc65c2945d33198c75431852e552832cc018c949fcd9230eb5f79959e0b2"
+  },
+  {
+    "file": "b28001.dat",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b28001.dat",
+    "sha256": "c9a43c129ebd109e810fbdcfbf3f8c8eecdf3e71400c169337d011e5827c682b"
+  },
+  {
+    "file": "b19013.dat",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b19013.dat",
+    "sha256": "b25a176b0e6c339b6f3a2a0d3d8446bf06f5f080b4395993ec9a8313efb1c229"
+  },
+  {
+    "file": "b17001.dat",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b17001.dat",
+    "sha256": "707adda8aaff136382f4fe0858617d09062da48b1a3d2ab2e9a1047def09b531"
+  },
+  {
+    "file": "b15003.dat",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b15003.dat",
+    "sha256": "d0c8609e958022459215c8a31d7452ef7528ee8dd70fbb6f9a99de0f491f42d7"
+  },
+  {
+    "file": "b28004.dat",
+    "url": "https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/acsdt5y2024-b28004.dat",
+    "sha256": "6e1495210fcb12e099f1477ac4dec12b939820027030b7203ed9e53d942622cb"
+  }
+]

@@ -1,4 +1,8 @@
-# GIS layers
+# County and state GIS layers
+
+Load [counties.gpkg](counties.gpkg) and choose the counties layer. It contains 3,144 county features in EPSG:4326 with the 2020–2024 survey fields, a five-class subscription style, priority scores and Gi* results. Regenerate with `python gis/counties.py` and `python gis/county_preview.py` in the QGIS environment. The continental preview uses EPSG:5070, Alaska uses EPSG:3338 and Hawaii uses EPSG:4326. County polygons are generalized for display. Values exactly on a class break can be styled differently by QGIS and the web legend.
+
+## Historical state layer
 
 Open [digital-divide.gpkg](digital-divide.gpkg) in QGIS and choose the **states** polygon layer. Its default style labels states by postal code and shades broadband shares using breaks at 85%, 87%, 89% and 91%. The lowest class includes 85%. Zoom to the contiguous states for detail. Alaska’s islands extend across the antimeridian, so the full layer extent spans most longitudes.
 

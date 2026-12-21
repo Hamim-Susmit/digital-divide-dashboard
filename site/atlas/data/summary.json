@@ -1,0 +1,122 @@
+{
+  "spatial": {
+    "moran": 0.4637,
+    "p": 0.001,
+    "n": 3138,
+    "excluded": 6,
+    "classes": {
+      "No signal": 2808,
+      "Low": 216,
+      "High": 114,
+      "Untested": 6
+    }
+  },
+  "regression": {
+    "n": 3134,
+    "states": 50,
+    "adjusted_r2": 0.5845,
+    "estimates": {
+      "log_income": [
+        6.4603,
+        5.2223,
+        7.6982
+      ],
+      "poverty": [
+        -0.1175,
+        -0.1859,
+        -0.0491
+      ],
+      "college": [
+        0.0637,
+        0.0278,
+        0.0995
+      ],
+      "rural_share": [
+        -0.0479,
+        -0.0568,
+        -0.039
+      ]
+    }
+  },
+  "years": {
+    "2022": {
+      "counties": 3144,
+      "households": 125736353,
+      "gap": 14652439,
+      "rate": 88.347
+    },
+    "2023": {
+      "counties": 3144,
+      "households": 127482865,
+      "gap": 13115603,
+      "rate": 89.712
+    },
+    "2024": {
+      "counties": 3144,
+      "households": 129227496,
+      "gap": 11654423,
+      "rate": 90.981
+    }
+  },
+  "groups": {
+    "Majority rural": {
+      "counties": 2008,
+      "households": 18552365,
+      "gap": 2626003,
+      "rate": 85.845
+    },
+    "Majority urban": {
+      "counties": 1127,
+      "households": 109241124,
+      "gap": 8916253,
+      "rate": 91.838
+    },
+    "Unclassified": {
+      "counties": 9,
+      "households": 1434007,
+      "gap": 112167,
+      "rate": 92.178
+    }
+  },
+  "scenarios": {
+    "priority": {
+      "gap": 270192,
+      "rural": 30,
+      "overlap": 50,
+      "examples": [
+        "35045",
+        "28151",
+        "04001",
+        "04017",
+        "35031"
+      ]
+    },
+    "equity": {
+      "gap": 210600,
+      "rural": 40,
+      "overlap": 34,
+      "examples": [
+        "28151",
+        "04001",
+        "35031",
+        "35045",
+        "39075"
+      ]
+    },
+    "reach": {
+      "gap": 977565,
+      "rural": 15,
+      "overlap": 25,
+      "examples": [
+        "35045",
+        "04017",
+        "28151",
+        "04001",
+        "37155"
+      ]
+    }
+  },
+  "screened_out": 266,
+  "under20k": 74.999,
+  "over20k": 93.027
+}

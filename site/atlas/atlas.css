@@ -1,0 +1,35 @@
+*{box-sizing:border-box}
+body{margin:0;background:#eff3f5;color:#132f40;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1380px;margin:auto;padding:32px 4%}
+header,nav,#legend,#scenarios{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+a,small{color:#07695d;font-weight:650;font-size:14px}
+small{letter-spacing:.1em;font-size:12px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,4vw,50px);letter-spacing:-.05em}
+h2{font-size:21px}
+h3{font-size:17px;margin:14px 0 4px}
+p,footer{color:#435c69;font-size:15px;margin:9px 0 16px}
+#filters,.grid,.cards,#stats{display:grid;grid-template-columns:1fr 1.7fr 1fr 1fr auto;gap:14px;align-items:end}
+label{font-weight:650;font-size:13px;min-width:0}
+button,select,input{font:15px system-ui;color:inherit;background:white;border:1px solid #bdcdd4;border-radius:8px;padding:10px;cursor:pointer}
+select,input{display:block;width:100%;margin-top:5px}
+button:hover,button[aria-pressed=true]{background:#dcefe9}
+#stats{background:#103748;color:#cbe6e5;border-radius:12px;grid-template-columns:repeat(4,1fr);padding:18px;margin:16px 0;font-size:14px}
+strong{display:block;color:white;font-size:clamp(20px,2.4vw,31px)}
+.grid{grid-template-columns:2.2fr 1fr;align-items:stretch}
+article{padding:18px;background:white;border:1px solid #d8e4e9;border-radius:12px;min-width:0;margin-bottom:16px}
+#map{height:clamp(330px,36vw,515px);background:#eaf1f4;border-radius:8px;isolation:isolate;margin:12px 0}
+#legend{justify-content:start;gap:10px;font-size:13px}
+#legend i{display:inline-block;height:12px;width:16px;margin-right:4px;border-radius:2px}
+#list{height:clamp(250px,30vw,410px);overflow:auto;margin:8px 0}
+#list button{display:flex;justify-content:space-between;width:100%;gap:6px;border:none;border-bottom:1px solid #e4eaed;text-align:left;font-size:14px}
+#list b{white-space:nowrap}
+#sort{margin-top:8px;font-size:13px}
+#download{background:#00695f;color:white;width:100%}
+.cards{grid-template-columns:repeat(3,1fr);align-items:start}
+.cards section{padding:4px 12px;border-left:3px solid #51aca4}
+#detail .cards{margin:12px 0}
+#scenarios button{flex:1;text-align:left;min-width:190px}
+#scenarios b{display:block;margin-bottom:6px}
+footer nav{justify-content:start;margin-top:8px}
+@media(max-width:850px){.grid,.cards{grid-template-columns:1fr}#stats,#filters{grid-template-columns:1fr 1fr}main{padding:18px 3%}article{padding:12px}#filters button{grid-column:span 2}}

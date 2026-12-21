@@ -27,7 +27,7 @@ jobs:
       - name: Verify generated outputs
         run: |
           python -m src.analysis
-          git diff --exit-code -- site/index.html site/rankings.csv site/states.geojson docs/broadband.svg
+          git diff --exit-code -- site/states.html site/rankings.csv site/states.geojson docs/broadband.svg
       - name: Validate data and server routes
         run: python -m unittest discover -s tests -v
       - name: Install browser test dependencies
@@ -35,7 +35,7 @@ jobs:
           python -m pip install -r requirements-dev.txt
           python -m playwright install --with-deps chromium
       - name: Exercise desktop and mobile layouts
-        run: python tests/browser.py
+        run: python tests/browser.py && python tests/atlas_browser.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:

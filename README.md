@@ -1,66 +1,70 @@
-# U.S. Digital Divide GIS Dashboard
+# U.S. County Broadband Atlas
 
-[![Dashboard checks](https://github.com/Hamim-Susmit/digital-divide-dashboard/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/Hamim-Susmit/digital-divide-dashboard/actions/workflows/check.yml)
+**[Explore the live map](https://hamim-susmit.github.io/digital-divide-dashboard/atlas/)** · [Analysis and limitations](docs/county-methods.md) · [County CSV](site/atlas/data/counties.csv) · [QGIS layer](https://github.com/Hamim-Susmit/digital-divide-dashboard/raw/refs/heads/main/gis/counties.gpkg) · [Power BI project](https://github.com/Hamim-Susmit/digital-divide-dashboard/raw/refs/heads/main/powerbi/Broadband.zip)
 
-Compare household broadband adoption across 50 states and explore how it varies with income, education and poverty. The dashboard includes an interactive map, searchable rankings and side-by-side comparisons across 11 indicators.
+[![Spatial analysis and PostGIS](https://github.com/Hamim-Susmit/digital-divide-dashboard/actions/workflows/atlas.yml/badge.svg?branch=main)](https://github.com/Hamim-Susmit/digital-divide-dashboard/actions/workflows/atlas.yml)
+[![Browser tests](https://github.com/Hamim-Susmit/digital-divide-dashboard/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/Hamim-Susmit/digital-divide-dashboard/actions/workflows/check.yml)
 
-**GIS downloads** · [Styled QGIS GeoPackage](https://github.com/Hamim-Susmit/digital-divide-dashboard/raw/refs/heads/main/gis/digital-divide.gpkg) · [GeoJSON map](site/states.geojson) · [Coordinate systems and data sources](gis/README.md)
+**Where should a broadband outreach team look first?** The answer changes when the goal shifts from finding the lowest subscription rates to reaching the most households. This project compares 3,144 counties and equivalents across three overlapping Census ACS five-year releases, with 9,432 county-period observations.
 
-Pan and zoom the offline Leaflet map, switch to Alaska or Hawaii, or open the inset overview. Select states and choose **Zoom to selection** or **Export GeoJSON**. With no selection, the export includes all 50 states.
+[![QGIS county map showing broadband adoption across the United States, including Alaska and Hawaii](docs/county-map.png)](https://hamim-susmit.github.io/digital-divide-dashboard/atlas/)
 
-**[Download the project](https://github.com/Hamim-Susmit/digital-divide-dashboard/archive/refs/heads/main.zip)** · [View all rankings](site/rankings.csv) · [Read the methodology](docs/methodology.md) · [Inspect the SQL](sql/rankings.sql)
+## What changes the decision
 
-![QGIS map of household broadband shares across 50 states](docs/gis-map.png)
+- **Geography.** In 2020–2024, adoption was 85.85% in mostly rural counties and 91.84% in mostly urban counties. Yet mostly urban counties accounted for 8.92 million of the 11.65 million households without a broadband subscription.
+- **Income.** Adoption was 75.00% below $20,000 in household income and 93.03% at or above that threshold.
+- **Location.** A spatial test identified 216 counties in low-adoption clusters. These counties contained 400,655 households without broadband, so a cluster-only strategy would overlook much of the nationwide gap.
 
-[Compare the highest and lowest state shares](docs/broadband.svg)
+| National screening strategy | Rural counties among 50 | Households without subscriptions in those counties |
+| --- | ---: | ---: |
+| Emphasize low adoption rates | 40 | 210,600 |
+| Balance rates and counts | 30 | 270,192 |
+| Emphasize household counts | 15 | 977,565 |
 
-## What the data shows
+The count-first list includes 4.64 times as many households without broadband as the rate-first list. These are screening scenarios. Actual allocations need local evidence on availability, affordability, program costs and demand. Broadband includes cellular subscriptions. Overlapping survey windows cannot establish annual growth.
 
-Washington and Mississippi differ by **11.07 percentage points**. Mississippi, New Mexico and West Virginia have the lowest recorded shares. A useful next step is to compare service availability and subscription prices within those states before deciding where to invest.
+## Explore the evidence
 
-States with higher median household income tend to have higher broadband adoption (Pearson r = 0.866). These figures describe the repository snapshot. **The survey year and original definitions remain unverified.** The analysis excludes a questionable school enrollment measure and gives every state equal weight.
+1. Open the map and select **Households without broadband**. Compare Los Angeles County, CA with Washington County, MS. Switch to **Broadband subscriptions** to see why the ordering changes.
+2. Filter by state and population group. Select a county to see all three estimates and approximate 90% margins. Search narrows the list only. The GeoJSON export follows the geographic filters and active layer.
+3. Try **Adoption clusters** and the three priority layers. The [methods report](docs/county-methods.md) explains the 999-permutation Moran test, local Gi* adjustment, regression intervals, excluded counties and ranking sensitivity.
 
-## Open the dashboard
+## Project guide
 
-Extract the ZIP and open **site/index.html** in a browser. Keep the site folder intact. The dashboard runs offline without an installation or API key.
-
-1. Switch indicators to recolor the map and update rankings.
-2. Select states on the map or search by name or postal code. Compare two to six states on the chart, or use the table for larger selections.
-3. Download the broadband CSV for Excel or another analysis tool. The export covers all 50 states regardless of the active filter.
-
-## Reproduce the analysis
-
-From the repository root, run these commands with Python 3.10 or newer. Python and SQLite handle validation, aggregation and ranking. The dashboard uses HTML, CSS, JavaScript and local TopoJSON geometry.
-
-```sh
-python -m src.analysis
-python -m unittest discover -s tests -v
-python serve.py
-```
-
-The optional server binds to [127.0.0.1:8000](http://127.0.0.1:8000) and serves only the site directory. Stop it with Ctrl+C.
-
-| Location | Purpose |
+| Area | Implementation |
 | --- | --- |
-| [gis](gis) | Styled QGIS GeoPackage and layer builder |
-| [data/raw](data/raw) | Original CSV and state boundaries |
-| [src](src) | Data validation, analysis, chart generation and HTML template |
-| [sql](sql) | SQLite window functions for ranks and median gaps |
-| [site](site) | Offline dashboard, browser assets and CSV export |
-| [docs](docs) | Methodology and generated chart |
-| [tests](tests) | Data, server and desktop/mobile browser tests |
-| [CI workflow](.github/workflows/check.yml) | Rebuild checks, regression tests and screenshots |
+| [Census pipeline](atlas) | Python, GeoPandas, Shapely, weighted estimates, uncertainty, adjacency, SciPy and statsmodels |
+| [Data and sources](site/atlas/data) | [Download manifest and hashes](site/atlas/data/sources.json), [three-period panel](site/atlas/data/panel.csv), [model output](site/atlas/data/summary.json) |
+| [Spatial SQL](sql/counties.sql) | PostgreSQL, PostGIS, GiST index, adjacency, window functions, neighborhood comparisons and reconciliations |
+| [Web atlas](site/atlas) | 16 interactive layers, searchable county profiles, offline map bundle and filtered GeoJSON |
+| [QGIS](gis) | Styled GeoPackage, geographic coordinates and projected cartographic preview |
+| [Power BI](powerbi) | Four report pages, Power Query imports, related tables and DAX measures. Desktop rendering remains unverified. |
+| [Tests](tests) | Data and GIS consistency, Power BI bindings, HTTP routes, browser interactions and downloads |
 
-## Development
+## Run and reproduce
 
-Edit the template in src and the styles or JavaScript in site/assets. Regenerate site/index.html, site/states.geojson, site/rankings.csv and docs/broadband.svg with the analysis command. Commit generated changes alongside the source edits.
+[Download the repository](https://github.com/Hamim-Susmit/digital-divide-dashboard/archive/refs/heads/main.zip), extract it and open **site/atlas/index.html** in a modern browser. All map data is bundled locally. For local HTTP serving use `python serve.py` and visit [the atlas](http://127.0.0.1:8000/atlas/).
 
-For the optional browser tests, run the following in a virtual environment.
+From the repository root with Python 3.12 in a virtual environment, reproduce the county analysis from the included extracts.
 
 ```sh
-python -m pip install -r requirements-dev.txt
-python -m playwright install chromium
-python tests/browser.py
+python -m pip install -r atlas/requirements.txt
+python atlas/analyze.py
+python atlas/bundle.py
+python -m unittest discover -s tests -v
 ```
 
-Use a short-lived branch from main for each change. Open a pull request, review the generated differences and merge after checks pass. Remove the merged branch when its work is complete.
+To regenerate the extracts first, run `python atlas/sources.py` and `python atlas/prepare.py`. The [annual workflow](.github/workflows/refresh.yml) runs February 15 and saves a candidate release for review. Confirm survey definitions, geographic changes, missingness, period labels and benchmark totals before promoting new results. Update the report, tests, QGIS and map together.
+
+To rebuild the database, use a fresh PostgreSQL database with permission to create PostGIS. Set your local PostgreSQL connection variables and run the following commands.
+
+```sh
+python atlas/stage.py > boundaries.csv
+psql -f sql/counties.sql
+```
+
+To test both interfaces, install `requirements-dev.txt`, run `python -m playwright install chromium`, then run `python tests/browser.py` and `python tests/atlas_browser.py`. GitHub Actions also starts an isolated PostGIS service and checks the generated results. GitHub Pages publishes the site directory after the county workflow succeeds on main.
+
+## Historical state archive
+
+The [older state project](docs/methodology.md) remains available at site/states.html. Its survey year is unverified. Its data never feeds the Census county atlas. Run `python -m src.analysis` to rebuild only that archive.
