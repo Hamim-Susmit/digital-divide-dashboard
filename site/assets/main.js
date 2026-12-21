@@ -52,6 +52,7 @@ function renderSelection() {
     button.setAttribute('aria-pressed', selected.has(button.state));
   }
   const rows = [...selected];
+  renderProfiles(rows);
   const container = byId('compare');
   if (!rows.length) {
     container.textContent = 'Choose one or more states to see all indicators side by side.';
@@ -121,3 +122,48 @@ byId('order').onclick = () => {
 };
 byId('clear').onclick = () => { selected.clear(); renderSelection(); };
 render();
+
+// Each axis spans the observed range of one indicator across all 50 states.
+function renderProfiles(rows) {
+  const box = byId('profiles');
+  box.replaceChildren();
+  if (rows.length < 2) return;
+  if (rows.length > 6) {
+    box.textContent = 'Select up to six states for the chart. All selections appear in the table.';
+    return;
+  }
+  const caption = document.createElement('p');
+  caption.textContent = 'Each axis runs from the lowest state value (bottom) to the highest (top). See the table for exact values.';
+  const chart = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  chart.setAttribute('viewBox', '0 0 780 220');
+  chart.setAttribute('aria-label', 'Relative state profiles across five indicators');
+  const axes = [0, 1, 2, 3, 4];
+  const titles = ['Broadband', 'Income', 'Poverty', 'Bachelor’s or higher', 'Smartphone only'];
+  const x = i => 78 + i * 156;
+  function draw(tag, attributes) {
+    const el = document.createElementNS(chart.namespaceURI, tag);
+    for (const [key, value] of Object.entries(attributes)) el.setAttribute(key, value);
+    chart.append(el);
+    return el;
+  }
+  const ranges = axes.map(i => {
+    const values = states.map(s => s.values[i]);
+    draw('line', {x1:x(i), x2:x(i), y1:12, y2:182, stroke:'#9fb3bc'});
+    draw('text', {x:x(i), y:207, 'text-anchor':'middle', 'font-size':14}).textContent = titles[i];
+    return [Math.min(...values), Math.max(...values)];
+  });
+  const key = document.createElement('div');
+  rows.forEach((state, n) => {
+    const color = ['#006568','#ba4612','#5844ac','#1765a3','#972659','#76620a'][n];
+    const points = axes.map(i => {
+      const [low, high] = ranges[i];
+      return [x(i), 182 - 170 * (state.values[i] - low) / (high - low || 1)].join(',');
+    });
+    draw('polyline', {points:points.join(' '), fill:'none', stroke:color, 'stroke-width':3});
+    const entry = document.createElement('b');
+    entry.style.color = color;
+    entry.textContent = state.name;
+    key.append(entry);
+  });
+  box.append(caption, key, chart);
+}

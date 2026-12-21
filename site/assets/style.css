@@ -35,3 +35,6 @@ article {padding:12px}
 #list {height:235px}
 main {padding-top:20px}
 }
+#profiles {overflow:auto}
+#profiles svg {min-width:660px;max-width:900px;display:block;margin:auto}
+#profiles b {display:inline-block;margin:0 18px 8px 0}

@@ -1,14 +1,14 @@
 import csv
 import json
 import unittest
-from analysis import ROOT, RAW, validate, rankings, FIELDS
+from src.analysis import ROOT, RAW, validate, rankings, FIELDS
 
 
 class AnalysisTests(unittest.TestCase):
     def setUp(self):
         with RAW.open(encoding='utf-8-sig') as f:
             self.rows = list(csv.DictReader(f))
-        self.geo = json.loads((ROOT / 'static/states-albers-10m.json').read_text())
+        self.geo = json.loads((ROOT / 'data/raw/states-albers-10m.json').read_text())
 
     def test_snapshot(self):
         states = validate(self.rows, self.geo)

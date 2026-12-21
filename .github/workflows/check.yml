@@ -1,20 +1,44 @@
 name: Dashboard checks
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
 permissions:
   contents: read
+
+concurrency:
+  group: dashboard-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m unittest && python analysis.py && git diff --exit-code -- rankings.csv index.html
-      - run: python -m pip install playwright && python -m playwright install --with-deps chromium
-      - run: python browser_test.py
+      - name: Verify generated outputs
+        run: |
+          python -m src.analysis
+          git diff --exit-code -- site/index.html site/rankings.csv docs/broadband.svg
+      - name: Validate data and server routes
+        run: python -m unittest discover -s tests -v
+      - name: Install browser test dependencies
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m playwright install --with-deps chromium
+      - name: Exercise desktop and mobile layouts
+        run: python tests/browser.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: dashboard-previews
           path: '*.png'
+          retention-days: 7

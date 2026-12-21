@@ -5,9 +5,10 @@ import math
 import sqlite3
 import statistics as stats
 from pathlib import Path
+from src.preview import preview
 
-ROOT = Path(__file__).resolve().parent
-RAW = ROOT / 'static/D_T_with_state_id.csv'
+ROOT = Path(__file__).resolve().parents[1]
+RAW = ROOT / 'data/raw/states.csv'
 CODES = 'AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split()
 FIPS = '01 02 04 05 06 08 09 10 12 13 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 44 45 46 47 48 49 50 51 53 54 55 56'.split()
 FIELDS = {
@@ -52,29 +53,33 @@ def rankings(rows):
     try:
         db.execute('CREATE TABLE access(state TEXT PRIMARY KEY, broadband REAL)')
         db.executemany('INSERT INTO access VALUES (?, ?)', rows)
-        return db.execute((ROOT / 'rankings.sql').read_text()).fetchall()
+        return db.execute((ROOT / 'sql/rankings.sql').read_text()).fetchall()
     finally:
         db.close()
 
 
 def build():
-    topology = json.loads((ROOT / 'static/states-albers-10m.json').read_text())
+    (ROOT / 'site').mkdir(exist_ok=True)
+    topology = json.loads((ROOT / 'data/raw/states-albers-10m.json').read_text())
     with RAW.open(encoding='utf-8-sig') as f:
         data = validate(csv.DictReader(f), topology)
     rows = list(data.values())
     results = rankings([(r['name'], r['values'][0]) for r in rows])
-    with (ROOT / 'rankings.csv').open('w', newline='') as f:
+    with (ROOT / 'site/rankings.csv').open('w', newline='') as f:
         writer = csv.writer(f, lineterminator='\n')
         writer.writerow(['state', 'broadband_pct', 'rank_desc', 'gap_from_median_pp'])
         writer.writerows(results)
     columns = list(zip(*(r['values'] for r in rows)))
+    figure = preview(results, stats.median(columns[0]))
+    (ROOT / "docs").mkdir(exist_ok=True)
+    (ROOT / "docs/broadband.svg").write_text(figure, encoding="utf-8")
     print(results[0], results[-1], stats.median(columns[0]))
     for label, col in zip(list(FIELDS)[1:4], columns[1:4]):
         print(label, round(stats.correlation(columns[0], col), 3))
     payload = json.dumps(dict(labels=list(FIELDS), data=data, topology=topology),
                          separators=(',', ':')).replace('<', r'\u003c')
-    template = (ROOT / 'templates/index.html').read_text(encoding='utf-8')
-    (ROOT / 'index.html').write_text(template.replace('/*DATA*/', payload), encoding='utf-8')
+    template = (ROOT / 'src/template.html').read_text(encoding='utf-8')
+    (ROOT / 'site/index.html').write_text(template.replace('/*DATA*/', payload), encoding='utf-8')
 
 
 if __name__ == '__main__':
