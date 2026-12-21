@@ -29,7 +29,11 @@ jobs:
           cache: pip
           cache-dependency-path: atlas/requirements.txt
       - run: pip install -r atlas/requirements.txt
-      - run: python atlas/analyze.py
+      - run: |
+          python atlas/analyze.py
+          python atlas/bundle.py
+          python -m unittest discover -s tests
+          git diff --exit-code -- site/atlas/data/counties.csv site/atlas/data/summary.json site/atlas/data/panel.csv
       - name: Run spatial SQL against a fresh PostGIS database
         env:
           PGPASSWORD: ${{ github.run_id }}-ci

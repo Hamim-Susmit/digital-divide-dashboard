@@ -7,3 +7,4 @@ site/states.geojson linguist-generated=true
 *.gpkg binary
 *.png binary
 site/vendor/** linguist-vendored=true
+site/atlas/data/** linguist-generated=true

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Broadband adoption | US county atlas</title>
+<link rel="stylesheet" href="../vendor/leaflet.css">
+<link rel="stylesheet" href="atlas.css">
+<main>
+<header><div><small>UNITED STATES &nbsp; / &nbsp; DIGITAL DIVIDE</small>
+<h1>County broadband atlas</h1></div>
+<nav><a href="#evidence">Findings</a><a href="data/counties.csv" download>County CSV</a><a href="../index.html">State archive</a></nav></header>
+<p>Compare broadband subscriptions across 3,144 counties and equivalents. The ACS measures household subscriptions, including cellular plans. It does not measure network coverage.</p>
+<section id="filters">
+<label>ACS 5-year period<select id="year"><option value="2024">2020–2024</option><option value="2023">2019–2023</option><option value="2022">2018–2022</option></select></label>
+<label>Map layer<select id="metric"></select></label>
+<label>State<select id="state"><option value="">All states + DC</option></select></label>
+<label>2020 population<select id="group"><option value="">All counties</option><option>Majority rural</option><option>Majority urban</option><option>Unclassified</option></select></label>
+<button id="reset">Reset</button>
+</section>
+<section id="stats" aria-live="polite">Loading county boundaries…</section>
+<div class="grid">
+<article><header><h2 id="heading">Broadband adoption</h2><button id="fit">Fit region</button></header>
+<div id="map" aria-label="County polygons. Use the searchable list for keyboard selection."></div>
+<div id="legend"></div><p id="note"></p></article>
+<article><h2>Explore counties</h2>
+<input type="search" placeholder="County name or FIPS code" id="search" aria-label="Find county">
+<button id="sort">Lowest first</button>
+<div id="list"></div>
+<button id="download">Download filtered GeoJSON</button></article>
+</div>
+<article id="detail" aria-live="polite">Select a county to see its history and household measures.</article>
+<article id="evidence">
+<small>DECISION BRIEF &nbsp; / &nbsp; 2020–2024</small>
+<h2>Which counties should get a closer look?</h2>
+<div class="cards">
+<section><h3>Adoption gap</h3><p>In mostly rural counties, 85.85% of households subscribe, compared with 91.84% in mostly urban counties. The rural group has the lower rate, while the urban group has 8.92 million households without broadband.</p></section>
+<section><h3>Household income</h3><p>Among households earning under $20,000, 75.00% subscribe. For households at or above that threshold, the share is 93.03%. The survey does not establish why households lack a subscription.</p></section>
+<section><h3>Geographic clusters</h3><p>216 counties fall in low-adoption clusters and 114 in high-adoption clusters. The map uses neighboring counties and controls for multiple comparisons. Six counties have no touching neighbors in these boundaries.</p></section>
+</div>
+<h3>Compare screening strategies</h3>
+<p>Rank counties by the share and count of households without subscriptions. Each strategy screens the top 50 nationally after excluding imprecise estimates. These are potential outreach areas. No funding or adoption gains are assumed.</p>
+<div id="scenarios"></div>
+</article>
+<footer>U.S. Census Bureau · ACS 5-year estimates · 2020 urban–rural population · 2024 cartographic boundaries
+<nav><a href="data/panel.csv">Three-period data</a><a href="data/sources.json">Sources</a><a href="https://github.com/Hamim-Susmit/digital-divide-dashboard/blob/main/docs/county-methods.md">Methods and limitations</a></nav></footer>
+</main>
+<script src="../vendor/leaflet.min.js"></script>
+<script src="data/map.js"></script>
+<script src="atlas.js"></script>
+</html>
