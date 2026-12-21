@@ -49,15 +49,18 @@ def prepare():
     assert geo.index.is_unique and len(geo) > 3100
     geo.geometry = geo.geometry.make_valid()
     assert geo.geometry.is_valid.all() and not geo.geometry.is_empty.any()
-    a, b = geo.sindex.query(geo.geometry, predicate='touches')
+    geo[['geometry']].to_file(OUT / 'boundaries.geojson', driver='GeoJSON', index=True,
+                              layer_options={'COORDINATE_PRECISION':'6','RFC7946':'YES'})
+    # Both Python and PostGIS must use the same serialized boundary precision.
+    published = gpd.read_file(OUT / 'boundaries.geojson').set_index('GEOID').sort_index()
+    assert published.index.equals(geo.index) and published.geometry.is_valid.all()
+    a, b = published.sindex.query(published.geometry, predicate='touches')
     edges = sorted((geo.index[i],geo.index[j]) for i,j in zip(a,b) if i < j)
     assert len(edges) > 6000
     with (OUT / 'neighbors.csv').open('w') as f:
         writer = csv.writer(f, lineterminator='\n')
         writer.writerow(['a','b'])
         writer.writerows(edges)
-    geo[['geometry']].to_file(OUT / 'boundaries.geojson', driver='GeoJSON', index=True,
-                              layer_options={'COORDINATE_PRECISION':'6','RFC7946':'YES'})
     context = geo[['STUSPS','NAMELSAD']].rename(columns={'STUSPS':'state','NAMELSAD':'county'})
     context = context.join(rural())
     for name, fields in [

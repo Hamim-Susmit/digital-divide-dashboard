@@ -43,9 +43,9 @@ Among 14,663,127 households earning under $20,000, 10,997,146 subscribe (75.00%)
 
 ## Spatial evidence
 
-The [neighbor graph](../site/atlas/data/neighbors.csv) contains 9,119 undirected pairs with touching boundaries, including point contacts. Six counties have no neighbors on this map. They remain in totals and are excluded from both spatial tests. This graph reflects generalized geography, which can change apparent adjacency near coastlines.
+The [neighbor graph](../site/atlas/data/neighbors.csv) contains 9,120 undirected pairs with touching boundaries, including point contacts. Six counties have no neighbors on this map. They remain in totals and are excluded from both spatial tests. This graph reflects generalized geography, which can change apparent adjacency near coastlines.
 
-- **Global Moran’s I = 0.4637** for 3,138 county subscription rates using row-standardized weights without self-links. None of 999 seeded permutations reached the observed statistic. The one-sided pseudo-p is 0.001 using the plus-one correction. Counties carry equal weight before spatial weighting.
+- **Global Moran’s I = 0.4638** for 3,138 county subscription rates using row-standardized weights without self-links. None of 999 seeded permutations reached the observed statistic. The one-sided pseudo-p is 0.001 using the plus-one correction. Counties carry equal weight before spatial weighting.
 - **Getis–Ord Gi\*** uses binary weights including the focal county. Two-sided normal approximation p-values receive Benjamini–Hochberg adjustment at 5%. There are 216 counties in low-adoption clusters, 114 in high-adoption clusters and 2,808 without a detected signal. These are county counts, not numbers of distinct clusters.
 - The 216 low-cluster counties represent 400,655 households without broadband. Georgia contributes 41 counties, Mississippi 35 and Louisiana 21. A cluster flags local concentration, not causation. The tests treat ACS estimates as measured values and do not propagate sampling error. Overlapping neighborhoods and small samples warrant local validation.
 
