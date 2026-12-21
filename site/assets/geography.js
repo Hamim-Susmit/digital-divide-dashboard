@@ -14,6 +14,7 @@ function paint(state) {
 function describe(state) {
   return state.name + ' · ' + labels[metric] + ' ' + format(state.values[metric]);
 }
+home();
 L.geoJSON(snapshot.layer, {
   style: feature => paint(data[feature.id]),
   onEachFeature(feature, layer) {
@@ -54,7 +55,6 @@ byId('zoom').onclick = () => {
   selected.forEach(state => bounds.extend(layers.get(state).getBounds()));
   if (bounds.isValid()) extent(bounds);
 };
-home();
 byId('overview').onclick = () => {
   const showInsets = !byId('gis').hidden;
   byId('gis').hidden = byId('tools').hidden = showInsets;

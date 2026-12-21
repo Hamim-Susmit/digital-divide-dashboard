@@ -13,3 +13,5 @@ The join uses two-character state FIPS codes and checks names. DC and Puerto Ric
 ## Rebuild
 
 Run `python -m src.analysis` from the project root. To update the GeoPackage, run `python gis/build.py` with a QGIS Python interpreter and ogr2ogr on PATH. Tested with QGIS 3.40.6. Close open copies before rebuilding. Run `python -m unittest discover -s tests` to verify the layer attributes against the GeoJSON.
+
+Render the README map with the same QGIS interpreter using `python gis/preview.py`. The contiguous states use EPSG:5070, Alaska uses EPSG:3338, and Hawaii uses EPSG:4326. The insets use independent scales.
