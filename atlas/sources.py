@@ -27,32 +27,30 @@ def fetch(item):
                 req = Request(url, headers={'User-Agent': 'DigitalDivideDashboard/1.0 (github.com/Hamim-Susmit/digital-divide-dashboard)'})
                 with urlopen(req, timeout=90) as response:
                     data = response.read()
-                if len(data) < 10000 or (name.endswith('.dat') and b'B28002' not in data[:1000].upper()):
+                if len(data) < 10000 or (name.endswith('.dat') and b"_E001" not in data[:1000].upper()):
                     raise ValueError(f'Unexpected source contents {url}')
                 path.write_bytes(data)
                 break
             except Exception as exc:
                 print(name, exc, flush=True)
                 if attempt == 2:
-                    return None
+                    raise
                 time.sleep(4)
     raw = path.read_bytes()
     print(name, len(raw), raw[:120] if name.endswith('.dat') else raw[:4], flush=True)
     return {'file': name, 'url': url, 'sha256': hashlib.sha256(raw).hexdigest()}
 
 
-if __name__ == '__main__':
-    import openpyxl
+for table in ['b28001','b19013','b17001','b15003','b28004']:
+    URLS[table+'.dat'] = URLS['2024.dat'].replace('b28002', table)
+
+
+def download():
     CACHE.mkdir(exist_ok=True)
     with ThreadPoolExecutor(3) as pool:
         manifest = list(pool.map(fetch, URLS.items()))
     (CACHE / 'sources.json').write_text(json.dumps(manifest, indent=2))
-    sheet = openpyxl.load_workbook(CACHE / 'urban.xlsx', read_only=True, data_only=True).active
-    for row in sheet.iter_rows(max_row=7, values_only=True):
-        print(str(row)[:600])
-    for year in YEARS:
-        if not (CACHE / f"{year}.dat").exists(): continue
-        for line in (CACHE / f'{year}.dat').read_text(encoding='latin1').splitlines():
-            if '0500000US01001' in line:
-                print(year, line[:250])
-                break
+
+
+if __name__ == '__main__':
+    download()
