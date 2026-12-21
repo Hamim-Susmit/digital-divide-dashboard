@@ -25,6 +25,17 @@ CREATE MATERIALIZED VIEW adjacent AS
 SELECT c.fips, other.fips AS neighbor
 FROM county c JOIN county other ON c.fips <> other.fips AND ST_Touches(c.geom,other.geom);
 CREATE UNIQUE INDEX directed_edge ON adjacent(fips,neighbor);
+CREATE TEMP TABLE expected_edges(a text,b text,PRIMARY KEY(a,b),CHECK(a<b));
+\copy expected_edges FROM 'site/atlas/data/neighbors.csv' CSV HEADER
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM (SELECT fips,neighbor FROM adjacent WHERE fips < neighbor) AS edges
+        FULL OUTER JOIN expected_edges e ON e.a=edges.fips AND e.b=edges.neighbor
+        WHERE e.a IS NULL OR edges.fips IS NULL
+    ) THEN RAISE EXCEPTION 'Python and PostGIS county adjacency disagree';
+    END IF;
+END $$;
 CREATE VIEW trends AS
 WITH base AS (
     SELECT *, left(fips,2) AS state_fips, households - subscribers AS gap,

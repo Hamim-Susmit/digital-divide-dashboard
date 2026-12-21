@@ -1,5 +1,7 @@
 name: Annual Census refresh
 on:
+  pull_request:
+    paths: ["atlas/sources.py", "atlas/prepare.py", ".github/workflows/refresh.yml"]
   schedule:
     - cron: '23 9 15 2 *'
   workflow_dispatch:
@@ -24,7 +26,7 @@ jobs:
       - run: pip install -r atlas/requirements.txt
       - name: Resolve release and clear the candidate output directory
         env:
-          YEAR: ${{ inputs.end_year }}
+          YEAR: ${{ github.event_name == 'pull_request' && '2024' || inputs.end_year }}
         run: |
           if [ -z "$YEAR" ]; then YEAR=$(($(date +%Y)-2)); fi
           [[ "$YEAR" =~ ^20[0-9]{2}$ ]]
@@ -35,6 +37,9 @@ jobs:
           python atlas/prepare.py
           python atlas/analyze.py
           python atlas/bundle.py
+      - name: Compare the published snapshot with a clean download
+        if: github.event_name == 'pull_request'
+        run: diff -qr current site/atlas/data
       - uses: actions/upload-artifact@v4
         with:
           name: candidate-county-release

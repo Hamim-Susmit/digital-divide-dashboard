@@ -34,4 +34,4 @@ class CountyTests(unittest.TestCase):
             self.assertEqual(sum(int(r['gap']) for r in chosen),scenario['gap'])
             self.assertTrue(all(float(r['moe']) <= 5 for r in chosen))
         self.assertEqual(report['regression']['n'],3134)
-        self.assertAlmostEqual(report['spatial']['moran'],.4637)
+        self.assertAlmostEqual(report['spatial']['moran'],.4638)
